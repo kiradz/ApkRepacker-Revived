@@ -84,19 +84,22 @@ object ApktoolEngine {
         if (!apk.isFile || !apk.canRead()) {
             throw ApktoolException("Can't read ${apk.path}")
         }
-        checkCaseCollisions(apk, outDir, options)
+        // Anti-analysis APKs: work on a repaired temporary copy, the original stays untouched.
+        val (source, repairs) = repair(context, apk)
+        checkCaseCollisions(source, outDir, options)
         val config = newConfig(context)
         applyDecodeOptions(config, options)
         config.jobs = decodeJobCount()
         return run(log, "decompile ${apk.name}", Op.DECODE, null) {
             log?.onLog(Level.INFO, "Decode mode: ${describe(options)}")
+            repairs.forEach { log?.onLog(Level.WARNING, it) }
             val splits = if (options.mergeSplits) prepareSplits(context, apk, options, log) else null
             try {
                 // Split-only resources referenced from the base resolve to their names, not @null.
                 splits?.libraryFiles?.forEach { (name, files) -> config.libraryFiles[name] = files }
-                val decoder = ApkDecoder(apk, config)
+                val decoder = ApkDecoder(source, config)
                 decoder.decode(outDir)
-                seedDexCache(apk, outDir, log)
+                seedDexCache(source, outDir, log)
                 if (splits != null && finishSplits(splits, outDir, log)) {
                     ApkInfo.load(outDir)
                 } else {
@@ -107,7 +110,26 @@ object ApktoolEngine {
                 throw t
             } finally {
                 splits?.close()
+                if (source != apk) source.delete()
             }
+        }
+    }
+
+    /** @return [apk] itself when nothing needed fixing (or it can't be repaired), else a clean copy. */
+    private fun repair(context: Context, apk: File): Pair<File, List<String>> {
+        val dir = File(context.cacheDir, "sanitized").apply { mkdirs() }
+        val copy = File(dir, apk.name)
+        return try {
+            val notes = ZipSanitizer.sanitize(apk, copy)
+            if (notes.isEmpty()) {
+                copy.delete()
+                apk to notes
+            } else {
+                copy to notes
+            }
+        } catch (e: Throwable) { // also OutOfMemoryError: fall back to the original
+            copy.delete()
+            apk to listOf("Archive repair failed: ${describe(e)}")
         }
     }
 
