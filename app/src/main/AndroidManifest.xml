@@ -71,6 +71,10 @@
             android:exported="false"
             android:label="@string/title_activity_exception" />
         <activity
+            android:name=".activity.AnalysisActivity"
+            android:exported="false"
+            android:parentActivityName=".activity.MainActivity" />
+        <activity
             android:name=".activity.TextEditorActivity"
             android:exported="false"
             android:parentActivityName=".activity.MainActivity" />

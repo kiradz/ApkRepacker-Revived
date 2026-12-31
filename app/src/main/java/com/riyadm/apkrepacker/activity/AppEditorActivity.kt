@@ -1,7 +1,9 @@
 package com.riyadm.apkrepacker.activity
 
+import android.content.Intent
 import android.os.Bundle
 import android.util.Log
+import android.view.Menu
 import android.view.View
 import androidx.activity.OnBackPressedCallback
 import androidx.fragment.app.Fragment
@@ -75,6 +77,17 @@ class AppEditorActivity : BaseActivity() {
         ProjectUtils.setProjectPath(path)
         setUpHeader()
         setUpTabs(path)
+    }
+
+    override fun onCreateOptionsMenu(menu: Menu): Boolean {
+        menu.add(R.string.analysis_title).setOnMenuItemClickListener {
+            startActivity(
+                Intent(this, AnalysisActivity::class.java)
+                    .putExtra(AnalysisActivity.EXTRA_PROJECT, projectPath),
+            )
+            true
+        }
+        return true
     }
 
     private fun setUpHeader() = with(binding.editorHeader) {

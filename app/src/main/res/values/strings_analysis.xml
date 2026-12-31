@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="analysis_title">Analysis</string>
+    <string name="analysis_running">Scanning…</string>
+    <string name="analysis_count">Findings: %1$d</string>
+    <string name="analysis_info">Info</string>
+    <string name="analysis_permission">Permission</string>
+    <string name="analysis_exported">Exported component</string>
+    <string name="analysis_secret">Possible secret</string>
+    <string name="analysis_url">URL</string>
+</resources>

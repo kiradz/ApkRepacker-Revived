@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="analysis_title">Анализ</string>
+    <string name="analysis_running">Сканирование…</string>
+    <string name="analysis_count">Найдено: %1$d</string>
+    <string name="analysis_info">Сведения</string>
+    <string name="analysis_permission">Разрешение</string>
+    <string name="analysis_exported">Экспортируемый компонент</string>
+    <string name="analysis_secret">Возможный секрет</string>
+    <string name="analysis_url">Ссылка</string>
+</resources>
